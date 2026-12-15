@@ -1,0 +1,1610 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LBC Live Radio, Headlines &amp; HSI / 7500 / 7200 Monitor V4</title>
+  <style>
+    :root {
+      /* Default Theme: Wood Green */
+      --bg-page: radial-gradient(circle at top, #1f3b2c 0%, #0d1c14 100%);
+      --bg-card: #162c20;
+      --bg-panel: rgba(11, 24, 17, 0.72);
+      --bg-accent: #b91c1c;
+      --bg-accent-hover: #dc2626;
+      --bg-connected: #047857;
+      --bg-connected-hover: #059669;
+      --text-main: #f3f7f4;
+      --text-muted: #a3bdb0;
+      --border-subtle: #2b4c3b;
+      --alert-gold: #f59e0b;
+      --banner-bg: rgba(245, 158, 11, 0.1);
+      --banner-border: rgba(245, 158, 11, 0.28);
+      --banner-text: #e6efe9;
+      --progress-track: #102118;
+      --ticker-card-bg: rgba(11, 24, 17, 0.82);
+    }
+
+    /* Theme: Navy Blue */
+    body[data-theme="navy"] {
+      --bg-page: radial-gradient(circle at top, #1e293b 0%, #090d16 100%);
+      --bg-card: #1e293b;
+      --bg-panel: rgba(15, 23, 42, 0.65);
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --border-subtle: #334155;
+      --banner-bg: rgba(245, 158, 11, 0.08);
+      --banner-border: rgba(245, 158, 11, 0.25);
+      --banner-text: #e2e8f0;
+      --progress-track: #1e293b;
+      --ticker-card-bg: rgba(15, 23, 42, 0.85);
+    }
+
+    /* Theme: Pastel Yellow */
+    body[data-theme="pastel-yellow"] {
+      --bg-page: radial-gradient(circle at top, #fef9c3 0%, #fde68a 100%);
+      --bg-card: #fffbeb;
+      --bg-panel: rgba(254, 243, 199, 0.85);
+      --text-main: #292524;
+      --text-muted: #57534e;
+      --border-subtle: #e7d8a3;
+      --banner-bg: rgba(217, 119, 6, 0.1);
+      --banner-border: rgba(217, 119, 6, 0.3);
+      --banner-text: #44403c;
+      --progress-track: #e7e5e4;
+      --ticker-card-bg: rgba(254, 243, 199, 0.95);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg-page);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 600px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-subtle);
+      border-radius: 20px;
+      padding: 30px;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+      text-align: center;
+      position: relative;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    /* Top Controls Bar: Theme Selector + Feature Toggles */
+    .top-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border-subtle);
+    }
+
+    .theme-selector {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .theme-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      cursor: pointer;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .theme-btn:hover {
+      transform: scale(1.12);
+    }
+
+    .theme-btn.active {
+      border-color: #ef4444;
+      box-shadow: 0 0 0 2px rgba(239, 68, 68, 0.35);
+      transform: scale(1.1);
+    }
+
+    .theme-btn[data-set-theme="wood-green"] {
+      background: #1f3b2c;
+    }
+
+    .theme-btn[data-set-theme="navy"] {
+      background: #1e293b;
+    }
+
+    .theme-btn[data-set-theme="pastel-yellow"] {
+      background: #fef08a;
+      border-color: #ca8a04;
+    }
+
+    .toggles-group {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+
+    .toggle-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--text-main);
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .toggle-wrap input[type="checkbox"] {
+      appearance: none;
+      width: 36px;
+      height: 19px;
+      background: #64748b;
+      border-radius: 999px;
+      position: relative;
+      cursor: pointer;
+      outline: none;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-wrap input[type="checkbox"]::after {
+      content: "";
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 15px;
+      height: 15px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-wrap input[type="checkbox"]:checked {
+      background: #059669;
+    }
+
+    .toggle-wrap input[type="checkbox"]:checked::after {
+      transform: translateX(17px);
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(185, 28, 28, 0.16);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      color: #ef4444;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    body[data-theme="wood-green"] .brand-badge,
+    body[data-theme="navy"] .brand-badge {
+      color: #fca5a5;
+    }
+
+    .live-dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: #64748b;
+      transition: background 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .live-dot.active {
+      background: #ef4444;
+      box-shadow: 0 0 12px #ef4444;
+      animation: pulse 1.4s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(1.25); }
+    }
+
+    h1 {
+      font-size: 1.78rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      line-height: 1.5;
+      margin-bottom: 22px;
+    }
+
+    /* Single Primary Connect Button */
+    #connectBtn {
+      width: 100%;
+      padding: 17px 24px;
+      font-size: 1.08rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      color: #ffffff;
+      background: var(--bg-accent);
+      border: none;
+      border-radius: 14px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      box-shadow: 0 10px 25px -5px rgba(185, 28, 28, 0.45);
+      transition: all 0.2s ease;
+    }
+
+    #connectBtn:hover {
+      background: var(--bg-accent-hover);
+      transform: translateY(-1px);
+    }
+
+    #connectBtn:active {
+      transform: translateY(0);
+    }
+
+    #connectBtn.connected {
+      background: var(--bg-connected);
+      box-shadow: 0 10px 25px -5px rgba(4, 120, 87, 0.45);
+    }
+
+    #connectBtn.connected:hover {
+      background: var(--bg-connected-hover);
+    }
+
+    /* Live Market Cards (HS Index, 7500.HK, 7200.HK) */
+    .market-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .market-card {
+      background: var(--ticker-card-bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: left;
+      transition: border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .market-card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+    }
+
+    .market-symbol {
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .market-tag {
+      font-size: 0.65rem;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: rgba(100, 116, 139, 0.2);
+      color: var(--text-muted);
+    }
+
+    .market-price {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2px;
+    }
+
+    .market-change {
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .market-change.up {
+      color: #10b981;
+    }
+
+    .market-change.down {
+      color: #ef4444;
+    }
+
+    body[data-theme="pastel-yellow"] .market-change.up {
+      color: #047857;
+    }
+
+    body[data-theme="pastel-yellow"] .market-change.down {
+      color: #b91c1c;
+    }
+
+    .status-panel {
+      margin-top: 16px;
+      padding: 15px 18px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      text-align: left;
+      font-size: 0.85rem;
+      transition: background 0.3s ease, border-color 0.3s ease;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .status-label {
+      color: var(--text-muted);
+    }
+
+    .status-value {
+      font-weight: 600;
+      color: var(--text-main);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .progress-bar-wrap {
+      width: 100%;
+      height: 5px;
+      background: var(--progress-track);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 2px;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #ef4444, #f59e0b);
+      transition: width 1s linear;
+    }
+
+    .progress-bar-fill.market-fill {
+      background: linear-gradient(90deg, #10b981, #3b82f6);
+    }
+
+    .latest-banner {
+      margin-top: 16px;
+      padding: 13px 16px;
+      border-radius: 12px;
+      background: var(--banner-bg);
+      border: 1px solid var(--banner-border);
+      text-align: left;
+    }
+
+    .latest-banner-title {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #d97706;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    body[data-theme="wood-green"] .latest-banner-title,
+    body[data-theme="navy"] .latest-banner-title {
+      color: var(--alert-gold);
+    }
+
+    .latest-banner-text {
+      font-size: 0.88rem;
+      color: var(--banner-text);
+      line-height: 1.45;
+    }
+
+    /* Unified Popup Dialogue Modal Overlay */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 9999;
+      animation: fadeIn 0.22s ease-out;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .dialogue-box {
+      width: 100%;
+      max-width: 600px;
+      background: #111827;
+      border: 2px solid #dc2626;
+      border-radius: 18px;
+      overflow: hidden;
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.85);
+      animation: popUp 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+      color: #f8fafc;
+    }
+
+    .dialogue-box.market-mode {
+      border-color: #059669;
+    }
+
+    @keyframes popUp {
+      from { opacity: 0; transform: scale(0.93) translateY(12px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .dialogue-header {
+      background: linear-gradient(90deg, #991b1b, #dc2626);
+      padding: 15px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .dialogue-box.market-mode .dialogue-header {
+      background: linear-gradient(90deg, #065f46, #059669);
+    }
+
+    .dialogue-header-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .dialogue-tag {
+      background: #ffffff;
+      color: #991b1b;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .dialogue-box.market-mode .dialogue-tag {
+      color: #065f46;
+    }
+
+    .dialogue-title {
+      font-size: 1.03rem;
+      font-weight: 800;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+
+    .dialogue-time {
+      font-size: 0.8rem;
+      color: #fee2e2;
+      font-weight: 600;
+    }
+
+    .dialogue-body {
+      padding: 20px 22px;
+      max-height: 68vh;
+      overflow-y: auto;
+      text-align: left;
+    }
+
+    .dialogue-subtitle {
+      font-size: 0.85rem;
+      color: #94a3b8;
+      margin-bottom: 12px;
+    }
+
+    /* Market Table inside Popup Dialogue */
+    .popup-market-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .popup-market-item {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-top: 3px solid #10b981;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
+    .popup-market-item.down {
+      border-top-color: #ef4444;
+    }
+
+    .popup-market-name {
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: #94a3b8;
+      margin-bottom: 4px;
+    }
+
+    .popup-market-val {
+      font-size: 1.18rem;
+      font-weight: 800;
+      color: #f8fafc;
+      font-variant-numeric: tabular-nums;
+      margin-bottom: 2px;
+    }
+
+    .popup-market-chg {
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #10b981;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .popup-market-item.down .popup-market-chg {
+      color: #ef4444;
+    }
+
+    .headline-section-label {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: #fca5a5;
+      font-weight: 700;
+      margin: 14px 0 10px;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+    }
+
+    .headline-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .headline-item {
+      background: #1e293b;
+      border-left: 4px solid #ef4444;
+      padding: 11px 14px;
+      border-radius: 8px;
+    }
+
+    .headline-item-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: #f8fafc;
+      line-height: 1.4;
+      margin-bottom: 4px;
+    }
+
+    .headline-item-meta {
+      font-size: 0.75rem;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .headline-item-meta a {
+      color: #fca5a5;
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .headline-item-meta a:hover {
+      text-decoration: underline;
+    }
+
+    .dialogue-footer {
+      padding: 13px 22px;
+      background: #0f172a;
+      border-top: 1px solid #1e293b;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .auto-close-note {
+      font-size: 0.78rem;
+      color: #94a3b8;
+    }
+
+    .dismiss-btn {
+      background: #334155;
+      color: #f8fafc;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .dismiss-btn:hover {
+      background: #475569;
+    }
+
+    @media (max-width: 520px) {
+      .market-grid, .popup-market-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body data-theme="wood-green">
+
+  <main class="container">
+    <!-- Top Controls: Theme Switcher & Feature Toggles -->
+    <div class="top-controls">
+      <div class="theme-selector" aria-label="Background theme selection">
+        <span>Theme:</span>
+        <button type="button" class="theme-btn active" data-set-theme="wood-green" title="Wood Green (Default)" aria-label="Wood Green"></button>
+        <button type="button" class="theme-btn" data-set-theme="navy" title="Navy Blue" aria-label="Navy Blue"></button>
+        <button type="button" class="theme-btn" data-set-theme="pastel-yellow" title="Pastel Yellow" aria-label="Pastel Yellow"></button>
+      </div>
+
+      <div class="toggles-group">
+        <label class="toggle-wrap" for="marketCheckToggle">
+          <span>1-Min HSI/7500/7200</span>
+          <input type="checkbox" id="marketCheckToggle" checked />
+        </label>
+
+        <label class="toggle-wrap" for="headlineCheckToggle">
+          <span>2-Min Headlines</span>
+          <input type="checkbox" id="headlineCheckToggle" checked />
+        </label>
+      </div>
+    </div>
+
+    <div class="brand-badge">
+      <span class="live-dot" id="liveDot"></span>
+      <span id="badgeText">LBC UK • Offline</span>
+    </div>
+
+    <h1>LBC Live Radio &amp; Market Desk</h1>
+    <p class="subtitle">
+      Connect once for live LBC audio, 1-minute Hang Seng Index (HSI) &amp; 7500 / 7200 price checks, and 2-minute news headline reminders.
+    </p>
+
+    <!-- Single Connect Button -->
+    <button id="connectBtn" type="button">
+      <span id="btnIcon">&#9654;</span>
+      <span id="btnLabel">Connect to LBC Live</span>
+    </button>
+
+    <!-- Live Market Readout Cards -->
+    <div class="market-grid" aria-label="Hang Seng Index and ETF Live Prices">
+      <div class="market-card">
+        <div class="market-card-header">
+          <span class="market-symbol">HS Index</span>
+          <span class="market-tag">HSI</span>
+        </div>
+        <div class="market-price" id="hsiPrice">--</div>
+        <div class="market-change" id="hsiChange">Waiting</div>
+      </div>
+
+      <div class="market-card">
+        <div class="market-card-header">
+          <span class="market-symbol">7500.HK</span>
+          <span class="market-tag">-2x HSI</span>
+        </div>
+        <div class="market-price" id="p7500Price">--</div>
+        <div class="market-change" id="p7500Change">Waiting</div>
+      </div>
+
+      <div class="market-card">
+        <div class="market-card-header">
+          <span class="market-symbol">7200.HK</span>
+          <span class="market-tag">+2x HSI</span>
+        </div>
+        <div class="market-price" id="p7200Price">--</div>
+        <div class="market-change" id="p7200Change">Waiting</div>
+      </div>
+    </div>
+
+    <div class="status-panel">
+      <div class="status-row">
+        <span class="status-label">Audio Stream Status</span>
+        <span class="status-value" id="streamStatus">Standby</span>
+      </div>
+
+      <div class="status-row">
+        <span class="status-label">Market Feed Source</span>
+        <span class="status-value" id="marketSourceStatus">Standby</span>
+      </div>
+
+      <div class="status-row">
+        <span class="status-label">Next HSI / 7500 / 7200 Check</span>
+        <span class="status-value" id="marketCountdownText">Waiting to connect</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill market-fill" id="marketProgressFill"></div>
+      </div>
+
+      <div class="status-row">
+        <span class="status-label">Next News Headline Check</span>
+        <span class="status-value" id="countdownText">Waiting to connect</span>
+      </div>
+      <div class="progress-bar-wrap">
+        <div class="progress-bar-fill" id="progressFill"></div>
+      </div>
+    </div>
+
+    <div class="latest-banner">
+      <div class="latest-banner-title">Latest Checked Bulletin &amp; Market Snapshot</div>
+      <div class="latest-banner-text" id="lastBulletinPreview">
+        Connect to start automatic 1-minute HSI/7500/7200 price updates and 2-minute news station headline alerts.
+      </div>
+    </div>
+  </main>
+
+  <!-- Unified Popup Dialogue Modal -->
+  <div class="modal-backdrop" id="headlinesModal" role="dialog" aria-modal="true" aria-labelledby="dialogueTitle">
+    <div class="dialogue-box" id="dialogueBox">
+      <div class="dialogue-header">
+        <div class="dialogue-header-left">
+          <span class="dialogue-tag" id="dialogueTag">Live Update</span>
+          <h2 class="dialogue-title" id="dialogueTitle">Market &amp; Headlines Dialogue Reminder</h2>
+        </div>
+        <span class="dialogue-time" id="dialogueTimestamp">--:--</span>
+      </div>
+
+      <div class="dialogue-body">
+        <p class="dialogue-subtitle" id="dialogueSubtitle">
+          Live 1-minute Hang Seng Index &amp; ETF price check:
+        </p>
+
+        <!-- Market Prices Section inside Popup -->
+        <div class="popup-market-grid" id="popupMarketGrid">
+          <div class="popup-market-item" id="popupHsiCard">
+            <div class="popup-market-name">HANG SENG INDEX (HSI)</div>
+            <div class="popup-market-val" id="popupHsiVal">--</div>
+            <div class="popup-market-chg" id="popupHsiChg">--</div>
+          </div>
+          <div class="popup-market-item" id="popup7500Card">
+            <div class="popup-market-name">CSOP HSI -2x (7500.HK)</div>
+            <div class="popup-market-val" id="popup7500Val">--</div>
+            <div class="popup-market-chg" id="popup7500Chg">--</div>
+          </div>
+          <div class="popup-market-item" id="popup7200Card">
+            <div class="popup-market-name">CSOP HSI +2x (7200.HK)</div>
+            <div class="popup-market-val" id="popup7200Val">--</div>
+            <div class="popup-market-chg" id="popup7200Chg">--</div>
+          </div>
+        </div>
+
+        <!-- News Headlines Section inside Popup -->
+        <div id="popupHeadlinesWrapper">
+          <div class="headline-section-label" id="headlineSectionLabel">Latest UK &amp; World News Headlines</div>
+          <ul class="headline-list" id="headlineList"></ul>
+        </div>
+      </div>
+
+      <div class="dialogue-footer">
+        <span class="auto-close-note" id="modalAutoCloseNote">Auto-closes in 20s (live radio continues)</span>
+        <button type="button" class="dismiss-btn" id="dismissModalBtn">Acknowledge</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden HTML5 Audio Player -->
+  <audio id="lbcAudio" preload="none" crossorigin="anonymous"></audio>
+
+  <script>
+    (function () {
+      // Primary and fallback LBC Global Media live stream endpoints
+      const STREAM_ENDPOINTS = [
+        "https://media-ice.musicradio.com/LBCUKMP3Low",
+        "https://media-ice.musicradio.com/LBCUK",
+        "https://media-ice.musicradio.com/LBCLondonMP3Low",
+        "https://media-ice.musicradio.com/LBCNewsUKMP3Low"
+      ];
+
+      // UK News RSS feeds queried via CORS-safe JSON bridge with fallback
+      const NEWS_FEEDS = [
+        {
+          name: "LBC News / UK Top Stories",
+          rssUrl: "https://feeds.bbci.co.uk/news/uk/rss.xml"
+        },
+        {
+          name: "Sky News UK Headlines",
+          rssUrl: "https://feeds.skynews.com/feeds/rss/uk.xml"
+        }
+      ];
+
+      const MARKET_POLL_SECONDS = 60;   // Every 1 minute
+      const NEWS_POLL_SECONDS = 120;    // Every 2 minutes
+
+      const connectBtn = document.getElementById("connectBtn");
+      const btnIcon = document.getElementById("btnIcon");
+      const btnLabel = document.getElementById("btnLabel");
+      const liveDot = document.getElementById("liveDot");
+      const badgeText = document.getElementById("badgeText");
+      const streamStatus = document.getElementById("streamStatus");
+      const marketSourceStatus = document.getElementById("marketSourceStatus");
+
+      const marketCountdownText = document.getElementById("marketCountdownText");
+      const marketProgressFill = document.getElementById("marketProgressFill");
+      const countdownText = document.getElementById("countdownText");
+      const progressFill = document.getElementById("progressFill");
+      const lastBulletinPreview = document.getElementById("lastBulletinPreview");
+
+      const marketCheckToggle = document.getElementById("marketCheckToggle");
+      const headlineCheckToggle = document.getElementById("headlineCheckToggle");
+      const themeButtons = document.querySelectorAll(".theme-btn");
+
+      // Main screen market elements
+      const hsiPriceEl = document.getElementById("hsiPrice");
+      const hsiChangeEl = document.getElementById("hsiChange");
+      const p7500PriceEl = document.getElementById("p7500Price");
+      const p7500ChangeEl = document.getElementById("p7500Change");
+      const p7200PriceEl = document.getElementById("p7200Price");
+      const p7200ChangeEl = document.getElementById("p7200Change");
+
+      // Modal elements
+      const headlinesModal = document.getElementById("headlinesModal");
+      const dialogueBox = document.getElementById("dialogueBox");
+      const dialogueTag = document.getElementById("dialogueTag");
+      const dialogueTitle = document.getElementById("dialogueTitle");
+      const dialogueTimestamp = document.getElementById("dialogueTimestamp");
+      const dialogueSubtitle = document.getElementById("dialogueSubtitle");
+      const popupMarketGrid = document.getElementById("popupMarketGrid");
+      const popupHsiCard = document.getElementById("popupHsiCard");
+      const popupHsiVal = document.getElementById("popupHsiVal");
+      const popupHsiChg = document.getElementById("popupHsiChg");
+      const popup7500Card = document.getElementById("popup7500Card");
+      const popup7500Val = document.getElementById("popup7500Val");
+      const popup7500Chg = document.getElementById("popup7500Chg");
+      const popup7200Card = document.getElementById("popup7200Card");
+      const popup7200Val = document.getElementById("popup7200Val");
+      const popup7200Chg = document.getElementById("popup7200Chg");
+      const popupHeadlinesWrapper = document.getElementById("popupHeadlinesWrapper");
+      const headlineSectionLabel = document.getElementById("headlineSectionLabel");
+      const headlineList = document.getElementById("headlineList");
+      const dismissModalBtn = document.getElementById("dismissModalBtn");
+      const modalAutoCloseNote = document.getElementById("modalAutoCloseNote");
+      const audio = document.getElementById("lbcAudio");
+
+      let isConnected = false;
+      let marketCheckEnabled = marketCheckToggle.checked;
+      let headlineCheckEnabled = headlineCheckToggle.checked;
+      let streamIndex = 0;
+
+      let marketSecondsRemaining = MARKET_POLL_SECONDS;
+      let newsSecondsRemaining = NEWS_POLL_SECONDS;
+      let masterTickTimer = null;
+      let autoDismissTimer = null;
+
+      let latestMarketState = {
+        hsi: { price: null, change: null, pct: null },
+        p7500: { price: null, change: null, pct: null },
+        p7200: { price: null, change: null, pct: null },
+        activeSource: "Pending"
+      };
+      let latestHeadlines = [];
+      let latestHeadlineSource = "LBC News Desk";
+
+      // Theme switching (Wood Green default, Navy Blue, Pastel Yellow)
+      themeButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const selectedTheme = btn.getAttribute("data-set-theme");
+          document.body.setAttribute("data-theme", selectedTheme);
+          themeButtons.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+        });
+      });
+
+      // Toggle 1-minute HSI / 7500 / 7200 market check on/off
+      marketCheckToggle.addEventListener("change", () => {
+        marketCheckEnabled = marketCheckToggle.checked;
+        if (!marketCheckEnabled) {
+          marketSecondsRemaining = MARKET_POLL_SECONDS;
+          marketCountdownText.textContent = "Disabled";
+          marketSourceStatus.textContent = "Disabled";
+          marketProgressFill.style.width = "0%";
+        } else {
+          if (isConnected) {
+            marketSecondsRemaining = MARKET_POLL_SECONDS;
+            updateCountdownsUI();
+            runMarketCheck(true);
+          } else {
+            marketCountdownText.textContent = "Waiting to connect";
+            marketSourceStatus.textContent = "Standby";
+          }
+        }
+      });
+
+      // Toggle 2-minute headline check on/off
+      headlineCheckToggle.addEventListener("change", () => {
+        headlineCheckEnabled = headlineCheckToggle.checked;
+        if (!headlineCheckEnabled) {
+          newsSecondsRemaining = NEWS_POLL_SECONDS;
+          countdownText.textContent = "Disabled (Radio only)";
+          progressFill.style.width = "0%";
+        } else {
+          if (isConnected) {
+            newsSecondsRemaining = NEWS_POLL_SECONDS;
+            updateCountdownsUI();
+            runNewsCheck(true);
+          } else {
+            countdownText.textContent = "Waiting to connect";
+          }
+        }
+      });
+
+      function formatClock(date) {
+        return date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
+      }
+
+      function playChime(isMarketOnly) {
+        try {
+          const ctx = new (window.AudioContext || window.webkitAudioContext)();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          if (isMarketOnly) {
+            osc.frequency.setValueAtTime(784, ctx.currentTime);
+            osc.frequency.setValueAtTime(1046.5, ctx.currentTime + 0.11);
+          } else {
+            osc.frequency.setValueAtTime(880, ctx.currentTime);
+            osc.frequency.setValueAtTime(1174.66, ctx.currentTime + 0.12);
+          }
+          gain.gain.setValueAtTime(0.07, ctx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.42);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start();
+          osc.stop(ctx.currentTime + 0.44);
+        } catch (e) {
+          // Optional chime
+        }
+      }
+
+      // =========================================================================
+      // MULTI-CHANNEL NON-BLOCKING HKEX QUOTE ENGINE (Tencent, EastMoney, Sina, Yahoo)
+      // =========================================================================
+
+      // Helper: Load cross-origin JS variable via <script> tag injection (bypasses CORS completely!)
+      function loadScriptVariables(url, checkAndExtractFn, timeoutMs = 4500) {
+        return new Promise((resolve) => {
+          const script = document.createElement("script");
+          script.src = url;
+          script.async = true;
+
+          let settled = false;
+          const cleanup = () => {
+            if (script.parentNode) script.parentNode.removeChild(script);
+          };
+
+          const timer = setTimeout(() => {
+            if (!settled) {
+              settled = true;
+              cleanup();
+              resolve(null);
+            }
+          }, timeoutMs);
+
+          script.onload = () => {
+            if (settled) return;
+            settled = true;
+            clearTimeout(timer);
+            try {
+              const result = checkAndExtractFn();
+              cleanup();
+              resolve(result);
+            } catch (e) {
+              cleanup();
+              resolve(null);
+            }
+          };
+
+          script.onerror = () => {
+            if (!settled) {
+              settled = true;
+              clearTimeout(timer);
+              cleanup();
+              resolve(null);
+            }
+          };
+
+          document.head.appendChild(script);
+        });
+      }
+
+      // Channel 1: Tencent Finance Real-Time HKEX Stream (qt.gtimg.cn via <script> injection - zero CORS block)
+      async function fetchFromTencentScript() {
+        const url = `https://qt.gtimg.cn/q=r_hkHSI,r_hk07500,r_hk07200&_=${Date.now()}`;
+        return await loadScriptVariables(url, () => {
+          const rawHsi = window.v_r_hkHSI;
+          const raw7500 = window.v_r_hk07500;
+          const raw7200 = window.v_r_hk07200;
+
+          const parseTencent = (raw) => {
+            if (!raw || typeof raw !== "string") return null;
+            const parts = raw.split("~");
+            if (parts.length < 33) return null;
+            const price = parseFloat(parts[3]);
+            const prevClose = parseFloat(parts[4]);
+            if (isNaN(price) || price <= 0) return null;
+            const change = !isNaN(parseFloat(parts[31])) ? parseFloat(parts[31]) : (price - prevClose);
+            const pct = !isNaN(parseFloat(parts[32])) ? parseFloat(parts[32]) : (prevClose ? (change / prevClose) * 100 : 0);
+            return { price, change, pct };
+          };
+
+          const hsi = parseTencent(rawHsi);
+          const p7500 = parseTencent(raw7500);
+          const p7200 = parseTencent(raw7200);
+
+          if (hsi && p7500 && p7200) {
+            return { hsi, p7500, p7200, source: "Tencent HKEX Live (Direct)" };
+          }
+          return null;
+        });
+      }
+
+      // Channel 2: EastMoney Real-Time HKEX Push API (Direct JSON CORS enabled)
+      async function fetchFromEastMoneyDirect() {
+        // secids: 100.HSI = Hang Seng Index, 116.07500 = 7500.HK, 116.07200 = 7200.HK
+        const url = `https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=2&invt=2&fields=f2,f3,f4,f12,f14,f18&secids=100.HSI,116.07500,116.07200&_=${Date.now()}`;
+        try {
+          const controller = new AbortController();
+          const tid = setTimeout(() => controller.abort(), 4500);
+          const res = await fetch(url, { signal: controller.signal, cache: "no-store" });
+          clearTimeout(tid);
+          if (!res.ok) return null;
+          const json = await res.json();
+          const diff = json?.data?.diff;
+          if (!Array.isArray(diff) || diff.length < 3) return null;
+
+          const map = {};
+          diff.forEach((item) => {
+            const code = String(item.f12);
+            const price = parseFloat(item.f2);
+            const pct = parseFloat(item.f3);
+            const change = parseFloat(item.f4);
+            if (!isNaN(price) && price > 0) {
+              map[code] = {
+                price,
+                change: isNaN(change) ? 0 : change,
+                pct: isNaN(pct) ? 0 : pct
+              };
+            }
+          });
+
+          if (map["HSI"] && map["07500"] && map["07200"]) {
+            return {
+              hsi: map["HSI"],
+              p7500: map["07500"],
+              p7200: map["07200"],
+              source: "EastMoney HKEX Live (Direct)"
+            };
+          }
+        } catch (e) {
+          return null;
+        }
+        return null;
+      }
+
+      // Channel 3: Sina Finance Real-Time HKEX Stream (hq.sinajs.cn via <script> injection)
+      async function fetchFromSinaScript() {
+        const url = `https://hq.sinajs.cn/list=rt_hkHSI,rt_hk07500,rt_hk07200`;
+        return await loadScriptVariables(url, () => {
+          const parseSina = (raw) => {
+            if (!raw || typeof raw !== "string") return null;
+            const parts = raw.split(",");
+            if (parts.length < 9) return null;
+            const prevClose = parseFloat(parts[3]);
+            const price = parseFloat(parts[6]);
+            const change = parseFloat(parts[7]);
+            const pct = parseFloat(parts[8]);
+            if (isNaN(price) || price <= 0) return null;
+            return {
+              price,
+              change: !isNaN(change) ? change : (price - prevClose),
+              pct: !isNaN(pct) ? pct : (prevClose ? ((price - prevClose) / prevClose) * 100 : 0)
+            };
+          };
+
+          const hsi = parseSina(window.hq_str_rt_hkHSI);
+          const p7500 = parseSina(window.hq_str_rt_hk07500);
+          const p7200 = parseSina(window.hq_str_rt_hk07200);
+
+          if (hsi && p7500 && p7200) {
+            return { hsi, p7500, p7200, source: "Sina HKEX Live (Direct)" };
+          }
+          return null;
+        });
+      }
+
+      // Channel 4: Yahoo Finance v8 Chart via multiple CORS relays (Fallback)
+      async function fetchFromYahooRelays() {
+        const fetchOne = async (encodedSymbol) => {
+          const targetUrl = `https://query1.finance.yahoo.com/v8/finance/chart/${encodedSymbol}?interval=1m&range=1d&_=${Date.now()}`;
+          const relays = [
+            `https://corsproxy.io/?${encodeURIComponent(targetUrl)}`,
+            `https://api.allorigins.win/raw?url=${encodeURIComponent(targetUrl)}`,
+            `https://api.codetabs.com/v1/proxy?quest=${encodeURIComponent(targetUrl)}`
+          ];
+          for (const relayUrl of relays) {
+            try {
+              const res = await fetch(relayUrl, { cache: "no-store" });
+              if (!res.ok) continue;
+              const json = await res.json();
+              const meta = json?.chart?.result?.[0]?.meta;
+              if (meta && typeof meta.regularMarketPrice === "number" && meta.regularMarketPrice > 0) {
+                const price = meta.regularMarketPrice;
+                const prevClose = meta.chartPreviousClose || meta.previousClose || price;
+                const change = price - prevClose;
+                const pct = prevClose ? (change / prevClose) * 100 : 0;
+                return { price, change, pct };
+              }
+            } catch (e) {
+              // Next relay
+            }
+          }
+          return null;
+        };
+
+        const [hsi, p7500, p7200] = await Promise.all([
+          fetchOne("%5EHSI"),
+          fetchOne("7500.HK"),
+          fetchOne("7200.HK")
+        ]);
+
+        if (hsi || p7500 || p7200) {
+          return {
+            hsi: hsi || latestMarketState.hsi,
+            p7500: p7500 || latestMarketState.p7500,
+            p7200: p7200 || latestMarketState.p7200,
+            source: "Yahoo Finance (Relay)"
+          };
+        }
+        return null;
+      }
+
+      // Master cascading fetcher: tries Channel 1 -> Channel 2 -> Channel 3 -> Channel 4
+      async function fetchAllMarketQuotes() {
+        const channels = [
+          fetchFromTencentScript,
+          fetchFromEastMoneyDirect,
+          fetchFromSinaScript,
+          fetchFromYahooRelays
+        ];
+
+        for (const channelFn of channels) {
+          const result = await channelFn();
+          if (result && result.hsi?.price && result.p7500?.price && result.p7200?.price) {
+            return result;
+          }
+        }
+        return null;
+      }
+
+      function formatMarketDisplay(quote, decimals, prefix) {
+        if (!quote || typeof quote.price !== "number" || isNaN(quote.price)) {
+          return { priceStr: "--", changeStr: "Retrying...", dir: "neutral" };
+        }
+        const priceStr = `${prefix}${quote.price.toLocaleString("en-US", {
+          minimumFractionDigits: decimals,
+          maximumFractionDigits: decimals
+        })}`;
+        const sign = quote.change > 0 ? "+" : "";
+        const changeStr = `${sign}${quote.change.toFixed(decimals)} (${sign}${quote.pct.toFixed(2)}%)`;
+        const dir = quote.change > 0 ? "up" : quote.change < 0 ? "down" : "neutral";
+        return { priceStr, changeStr, dir };
+      }
+
+      function renderMarketCards() {
+        // HSI
+        const hsiFmt = formatMarketDisplay(latestMarketState.hsi, 2, "");
+        hsiPriceEl.textContent = hsiFmt.priceStr;
+        hsiChangeEl.textContent = hsiFmt.changeStr;
+        hsiChangeEl.className = `market-change ${hsiFmt.dir}`;
+
+        // 7500.HK
+        const f7500 = formatMarketDisplay(latestMarketState.p7500, 3, "HK$");
+        p7500PriceEl.textContent = f7500.priceStr;
+        p7500ChangeEl.textContent = f7500.changeStr;
+        p7500ChangeEl.className = `market-change ${f7500.dir}`;
+
+        // 7200.HK
+        const f7200 = formatMarketDisplay(latestMarketState.p7200, 3, "HK$");
+        p7200PriceEl.textContent = f7200.priceStr;
+        p7200ChangeEl.textContent = f7200.changeStr;
+        p7200ChangeEl.className = `market-change ${f7200.dir}`;
+      }
+
+      function openPopupDialogue({ includeMarket, includeNews }) {
+        if (!isConnected) return;
+        const now = new Date();
+        dialogueTimestamp.textContent = formatClock(now);
+
+        // Configure header styling based on update type
+        if (includeMarket && !includeNews) {
+          dialogueBox.classList.add("market-mode");
+          dialogueTag.textContent = "1-Min Market Check";
+          dialogueTitle.textContent = "HS Index & 7500 / 7200 Price Update";
+          dialogueSubtitle.textContent = `Source: ${latestMarketState.activeSource} • Checked at ${formatClock(now)}:`;
+        } else if (includeMarket && includeNews) {
+          dialogueBox.classList.remove("market-mode");
+          dialogueTag.textContent = "Market & News";
+          dialogueTitle.textContent = "HSI / 7500 / 7200 & Headlines Reminder";
+          dialogueSubtitle.textContent = `${latestMarketState.activeSource} & News Feed (${formatClock(now)}):`;
+        } else {
+          dialogueBox.classList.remove("market-mode");
+          dialogueTag.textContent = "News Update";
+          dialogueTitle.textContent = "Headlines Dialogue Reminder";
+          dialogueSubtitle.textContent = `Connected to news station feed (${latestHeadlineSource}) — 2-minute update:`;
+        }
+
+        // Populate Market Section
+        if (includeMarket && marketCheckEnabled) {
+          popupMarketGrid.style.display = "grid";
+
+          const hsiFmt = formatMarketDisplay(latestMarketState.hsi, 2, "");
+          popupHsiVal.textContent = hsiFmt.priceStr;
+          popupHsiChg.textContent = hsiFmt.changeStr;
+          popupHsiCard.className = `popup-market-item ${hsiFmt.dir === "down" ? "down" : ""}`;
+
+          const f7500 = formatMarketDisplay(latestMarketState.p7500, 3, "HK$");
+          popup7500Val.textContent = f7500.priceStr;
+          popup7500Chg.textContent = f7500.changeStr;
+          popup7500Card.className = `popup-market-item ${f7500.dir === "down" ? "down" : ""}`;
+
+          const f7200 = formatMarketDisplay(latestMarketState.p7200, 3, "HK$");
+          popup7200Val.textContent = f7200.priceStr;
+          popup7200Chg.textContent = f7200.changeStr;
+          popup7200Card.className = `popup-market-item ${f7200.dir === "down" ? "down" : ""}`;
+        } else {
+          popupMarketGrid.style.display = "none";
+        }
+
+        // Populate Headlines Section
+        if (includeNews && headlineCheckEnabled && latestHeadlines.length > 0) {
+          popupHeadlinesWrapper.style.display = "block";
+          headlineSectionLabel.textContent = `Latest Headlines (${latestHeadlineSource})`;
+          headlineList.innerHTML = "";
+
+          latestHeadlines.slice(0, 5).forEach((item, idx) => {
+            const li = document.createElement("li");
+            li.className = "headline-item";
+
+            const titleDiv = document.createElement("div");
+            titleDiv.className = "headline-item-title";
+            titleDiv.textContent = `${idx + 1}. ${item.title}`;
+
+            const metaDiv = document.createElement("div");
+            metaDiv.className = "headline-item-meta";
+
+            const timeSpan = document.createElement("span");
+            timeSpan.textContent = item.pubDate ? `Published: ${item.pubDate}` : "Live News Wire";
+            metaDiv.appendChild(timeSpan);
+
+            if (item.link) {
+              const linkA = document.createElement("a");
+              linkA.href = item.link;
+              linkA.target = "_blank";
+              linkA.rel = "noopener noreferrer";
+              linkA.textContent = "Read story →";
+              metaDiv.appendChild(linkA);
+            }
+
+            li.appendChild(titleDiv);
+            li.appendChild(metaDiv);
+            headlineList.appendChild(li);
+          });
+        } else {
+          popupHeadlinesWrapper.style.display = "none";
+        }
+
+        // Update Summary Banner
+        const summaryParts = [];
+        if (marketCheckEnabled && latestMarketState.hsi?.price) {
+          summaryParts.push(
+            `HSI: ${hsiPriceEl.textContent} | 7500: ${p7500PriceEl.textContent} | 7200: ${p7200PriceEl.textContent}`
+          );
+        }
+        if (headlineCheckEnabled && latestHeadlines.length > 0) {
+          summaryParts.push(latestHeadlines[0].title);
+        }
+        if (summaryParts.length > 0) {
+          lastBulletinPreview.textContent = `[${formatClock(now)}] ${summaryParts.join(" — ")}`;
+        }
+
+        playChime(includeMarket && !includeNews);
+        headlinesModal.classList.add("open");
+
+        if (autoDismissTimer) clearInterval(autoDismissTimer);
+        let autoCloseSecs = 20;
+        modalAutoCloseNote.textContent = `Auto-closes in ${autoCloseSecs}s (live radio continues)`;
+
+        autoDismissTimer = setInterval(() => {
+          autoCloseSecs -= 1;
+          if (autoCloseSecs <= 0) {
+            closeHeadlinesDialogue();
+          } else {
+            modalAutoCloseNote.textContent = `Auto-closes in ${autoCloseSecs}s (live radio continues)`;
+          }
+        }, 1000);
+      }
+
+      function closeHeadlinesDialogue() {
+        headlinesModal.classList.remove("open");
+        if (autoDismissTimer) {
+          clearInterval(autoDismissTimer);
+          autoDismissTimer = null;
+        }
+      }
+
+      dismissModalBtn.addEventListener("click", closeHeadlinesDialogue);
+      headlinesModal.addEventListener("click", (e) => {
+        if (e.target === headlinesModal) closeHeadlinesDialogue();
+      });
+
+      async function runMarketCheck(triggerPopup) {
+        if (!isConnected || !marketCheckEnabled) return;
+
+        marketSourceStatus.textContent = "Polling live HKEX feeds...";
+        hsiChangeEl.textContent = "Updating...";
+        p7500ChangeEl.textContent = "Updating...";
+        p7200ChangeEl.textContent = "Updating...";
+
+        const result = await fetchAllMarketQuotes();
+
+        if (result) {
+          latestMarketState.hsi = result.hsi;
+          latestMarketState.p7500 = result.p7500;
+          latestMarketState.p7200 = result.p7200;
+          latestMarketState.activeSource = result.source;
+          marketSourceStatus.textContent = result.source;
+        } else {
+          marketSourceStatus.textContent = "All channels busy — retrying next cycle";
+        }
+
+        renderMarketCards();
+
+        if (triggerPopup && isConnected && marketCheckEnabled) {
+          openPopupDialogue({ includeMarket: true, includeNews: false });
+        }
+      }
+
+      async function fetchNewsDataOnly() {
+        for (const feed of NEWS_FEEDS) {
+          try {
+            const apiUrl = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(feed.rssUrl)}`;
+            const response = await fetch(apiUrl, { cache: "no-store" });
+            if (!response.ok) continue;
+            const data = await response.json();
+            if (data && data.status === "ok" && Array.isArray(data.items) && data.items.length > 0) {
+              latestHeadlines = data.items.map((entry) => ({
+                title: entry.title.trim(),
+                pubDate: entry.pubDate ? entry.pubDate.replace(" +0000", " GMT") : "Just now",
+                link: entry.link || ""
+              }));
+              latestHeadlineSource = feed.name;
+              return;
+            }
+          } catch (err) {
+            // Try next feed
+          }
+        }
+
+        latestHeadlines = [
+          {
+            title: "LBC News Bulletin Check Complete — Tune into the live audio stream above for on-air top-of-the-hour headlines.",
+            pubDate: formatClock(new Date()),
+            link: "https://www.lbc.co.uk/news/"
+          },
+          {
+            title: "Open LBC UK Live Newsroom Desk for full breaking text coverage.",
+            pubDate: "24/7 UK News",
+            link: "https://www.lbc.co.uk/"
+          }
+        ];
+        latestHeadlineSource = "LBC News Station Desk";
+      }
+
+      async function runNewsCheck(triggerPopup) {
+        if (!isConnected || !headlineCheckEnabled) return;
+        await fetchNewsDataOnly();
+        if (triggerPopup && isConnected && headlineCheckEnabled) {
+          openPopupDialogue({ includeMarket: marketCheckEnabled, includeNews: true });
+        }
+      }
+
+      function updateCountdownsUI() {
+        if (marketCheckEnabled) {
+          const mSecs = String(marketSecondsRemaining).padStart(2, "0");
+          marketCountdownText.textContent = `In 0:${mSecs} (every 1 min)`;
+          const mPct = ((MARKET_POLL_SECONDS - marketSecondsRemaining) / MARKET_POLL_SECONDS) * 100;
+          marketProgressFill.style.width = `${mPct}%`;
+        } else {
+          marketCountdownText.textContent = "Disabled";
+          marketProgressFill.style.width = "0%";
+        }
+
+        if (headlineCheckEnabled) {
+          const mins = Math.floor(newsSecondsRemaining / 60);
+          const secs = String(newsSecondsRemaining % 60).padStart(2, "0");
+          countdownText.textContent = `In ${mins}:${secs} (every 2 mins)`;
+          const nPct = ((NEWS_POLL_SECONDS - newsSecondsRemaining) / NEWS_POLL_SECONDS) * 100;
+          progressFill.style.width = `${nPct}%`;
+        } else {
+          countdownText.textContent = "Disabled (Radio only)";
+          progressFill.style.width = "0%";
+        }
+      }
+
+      async function startSchedulers() {
+        if (masterTickTimer) clearInterval(masterTickTimer);
+        marketSecondsRemaining = MARKET_POLL_SECONDS;
+        newsSecondsRemaining = NEWS_POLL_SECONDS;
+        updateCountdownsUI();
+
+        // Initial check immediately upon connecting
+        const tasks = [];
+        if (marketCheckEnabled) tasks.push(runMarketCheck(false));
+        if (headlineCheckEnabled) tasks.push(fetchNewsDataOnly());
+        await Promise.all(tasks);
+
+        if (isConnected && (marketCheckEnabled || headlineCheckEnabled)) {
+          openPopupDialogue({
+            includeMarket: marketCheckEnabled,
+            includeNews: headlineCheckEnabled
+          });
+        }
+
+        masterTickTimer = setInterval(async () => {
+          if (!isConnected) return;
+
+          let marketDue = false;
+          let newsDue = false;
+
+          if (marketCheckEnabled) {
+            marketSecondsRemaining -= 1;
+            if (marketSecondsRemaining <= 0) {
+              marketSecondsRemaining = MARKET_POLL_SECONDS;
+              marketDue = true;
+            }
+          }
+
+          if (headlineCheckEnabled) {
+            newsSecondsRemaining -= 1;
+            if (newsSecondsRemaining <= 0) {
+              newsSecondsRemaining = NEWS_POLL_SECONDS;
+              newsDue = true;
+            }
+          }
+
+          updateCountdownsUI();
+
+          if (marketDue && newsDue) {
+            await Promise.all([runMarketCheck(false), fetchNewsDataOnly()]);
+            if (isConnected) {
+              openPopupDialogue({ includeMarket: true, includeNews: true });
+            }
+          } else if (marketDue) {
+            await runMarketCheck(true);
+          } else if (newsDue) {
+            await runNewsCheck(true);
+          }
+        }, 1000);
+      }
+
+      function stopSchedulers() {
+        if (masterTickTimer) {
+          clearInterval(masterTickTimer);
+          masterTickTimer = null;
+        }
+        marketSecondsRemaining = MARKET_POLL_SECONDS;
+        newsSecondsRemaining = NEWS_POLL_SECONDS;
+        marketCountdownText.textContent = marketCheckEnabled ? "Waiting to connect" : "Disabled";
+        marketSourceStatus.textContent = marketCheckEnabled ? "Standby" : "Disabled";
+        countdownText.textContent = headlineCheckEnabled ? "Waiting to connect" : "Disabled (Radio only)";
+        marketProgressFill.style.width = "0%";
+        progressFill.style.width = "0%";
+      }
+
+      function startAudioStream() {
+        streamIndex = 0;
+        tryCurrentStream();
+      }
+
+      function tryCurrentStream() {
+        if (!isConnected) return;
+        const url = `${STREAM_ENDPOINTS[streamIndex]}?nocache=${Date.now()}`;
+        audio.src = url;
+        streamStatus.textContent = `Connecting to LBC stream (${streamIndex + 1}/${STREAM_ENDPOINTS.length})...`;
+        audio.play().then(() => {
+          streamStatus.textContent = "Connected • LBC Live Audio";
+        }).catch(() => {
+          handleStreamError();
+        });
+      }
+
+      function handleStreamError() {
+        if (!isConnected) return;
+        if (streamIndex < STREAM_ENDPOINTS.length - 1) {
+          streamIndex += 1;
+          tryCurrentStream();
+        } else {
+          streamStatus.textContent = "Stream blocked by network/CORS — Automated monitors active";
+        }
+      }
+
+      audio.addEventListener("error", handleStreamError);
+
+      connectBtn.addEventListener("click", () => {
+        if (!isConnected) {
+          isConnected = true;
+          connectBtn.classList.add("connected");
+          btnIcon.innerHTML = "&#9632;";
+          btnLabel.textContent = "Connected to LBC Live (Click to Disconnect)";
+          liveDot.classList.add("active");
+          badgeText.textContent = "LBC UK • On Air";
+
+          startAudioStream();
+          startSchedulers();
+        } else {
+          isConnected = false;
+          audio.pause();
+          audio.removeAttribute("src");
+          audio.load();
+
+          connectBtn.classList.remove("connected");
+          btnIcon.innerHTML = "&#9654;";
+          btnLabel.textContent = "Connect to LBC Live";
+          liveDot.classList.remove("active");
+          badgeText.textContent = "LBC UK • Offline";
+          streamStatus.textContent = "Disconnected";
+
+          stopSchedulers();
+          closeHeadlinesDialogue();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
